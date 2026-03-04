@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScriptPro - Gerador de Scripts de Prospecção B2B</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1E3A5F 0%, #152d47 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #00C853;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+        }
+
+        .tagline {
+            font-size: 12px;
+            color: #b0c4de;
+            margin-top: 4px;
+        }
+
+        /* Container Principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        /* Formulário */
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-section h2 {
+            color: #1E3A5F;
+            margin-bottom: 24px;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1E3A5F;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #00C853;
+            box-shadow: 0 0 0 3px rgba(0, 200, 83, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00C853 0%, #00a340 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 200, 83, 0.3);
+        }
+
+        .btn-generate:active {
+            transform: translateY(0);
+        }
+
+        .btn-generate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Scripts Section */
+        .scripts-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .scripts-title {
+            color: #1E3A5F;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .channel-section {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .channel-header {
+            background: linear-gradient(135deg, #1E3A5F 0%, #152d47 100%);
+            color: white;
+            padding: 16px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+
+        .channel-header:hover {
+            background: linear-gradient(135deg, #152d47 0%, #0f1f35 100%);
+        }
+
+        .channel-header h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .toggle-icon {
+            font-size: 18px;
+            transition: transform 0.3s ease;
+        }
+
+        .channel-section.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        .channel-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 1000px;
+            overflow: hidden;
+            transition: max-height 0.3s ease, opacity 0.3s ease;
+            opacity: 1;
+        }
+
+        .channel-section.collapsed .channel-content {
+            max-height: 0;
+            opacity: 0;
+            padding: 0 20px;
+        }
+
+        .script-item {
+            background: #f8f9fa;
+            border-left: 4px solid #00C853;
+            padding: 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .script-item:hover {
+            background: #f0f2f5;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .script-label {
+            color: #1E3A5F;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .script-text {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .btn-copy {
+            background: #00C853;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            align-self: flex-start;
+        }
+
+        .btn-copy:hover {
+            background: #00a340;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 200, 83, 0.3);
+        }
+
+        .btn-copy.copied {
+            background: #1E3A5F;
+        }
+
+        /* Empty State */
+        .empty-state {
+            background: white;
+            padding: 60px 30px;
+            border-radius: 12px;
+            text-align: center;
+            color: #999;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-text {
+            font-size: 16px;
+            color: #666;
+        }
+
+        /* Responsivo */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 16px;
+            }
+
+            .form-section {
+                padding: 20px;
+            }
+
+            .form-section h2 {
+                font-size: 18px;
+            }
+
+            .scripts-title {
+                font-size: 18px;
+            }
+
+            .header-container {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .logo {
+                justify-content: center;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #00C853;
+            border-radius: 50%;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .success-message.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon">SP</div>
+                <div>
+                    <div>ScriptPro</div>
+                    <div class="tagline">Gerador de Scripts B2B</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Formulário -->
+            <div class="form-section">
+                <h2>Gerar Scripts</h2>
+                <div class="success-message" id="successMessage">
+                    ✓ Scripts gerados com sucesso!
+                </div>
+                <form id="scriptForm">
+                    <div class="form-group">
+                        <label for="niche">Nicho dos Clientes *</label>
+                        <input type="text" id="niche" placeholder="Ex: Agências de Marketing Digital" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="service">Seu Serviço *</label>
+                        <input type="text" id="service" placeholder="Ex: Gestão de Tráfego Pago" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pain">Principal Dor que Resolve *</label>
+                        <textarea id="pain" placeholder="Ex: Reduzir custo por lead e aumentar conversão" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="name">Seu Nome *</label>
+                        <input type="text" id="name" placeholder="Ex: João Silva" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="company">Empresa (Opcional)</label>
+                        <input type="text" id="company" placeholder="Ex: Growth Marketing Co">
+                    </div>
+
+                    <button type="submit" class="btn-generate">
+                        Gerar Scripts Agora
+                    </button>
+                </form>
+            </div>
+
+            <!-- Scripts -->
+            <div class="scripts-section">
+                <div class="scripts-title">Scripts Gerados</div>
+                <div id="scriptsContainer">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <div class="empty-state-text">Preencha o formulário e clique em "Gerar Scripts Agora"</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Templates de Scripts
+        const scriptTemplates = {
+            linkedin: {
+                title: 'LinkedIn',
+                scripts: [
+                    {
+                        name: 'Conexão Direta',
+                        template: (data) => `Oi {{firstName}}, tudo bem? Vi que você trabalha com {{niche}} e achei interessante conectar. Trabalho com {{service}} e já ajudei empresas como a sua a {{pain}}. Seria interessante uma conversa rápida? Abs, {{name}}`
+                    },
+                    {
+                        name: 'Value-First',
+                        template: (data) => `{{firstName}}, descobri um case recente onde reduzimos {{pain}} em 40% para uma empresa do seu segmento. Seria valioso compartilhar os aprendizados? Estou disponível para uma call rápida. Abraço, {{name}}`
+                    },
+                    {
+                        name: 'Curiosidade',
+                        template: (data) => `{{firstName}}, uma pergunta: como você está lidando com {{pain}} na sua operação atualmente? Tenho visto essa ser uma dor recorrente em {{niche}}. Gostaria de trocar ideias? {{name}}`
+                    }
+                ]
+            },
+            whatsapp: {
+                title: 'WhatsApp',
+                scripts: [
+                    {
+                        name: 'Mensagem Curta',
+                        template: (data) => `Oi {{firstName}}! Tudo bem? Vi seu perfil e achei que poderíamos conversar sobre {{service}}. Já ajudei empresas como a sua a {{pain}}. Quer bater um papo? 😊`
+                    },
+                    {
+                        name: 'Prova Social',
+                        template: (data) => `{{firstName}}, tudo certo? Recentemente ajudamos 3 empresas do seu segmento a {{pain}}. Resultado: +35% de eficiência. Seria interessante conhecer sua situação? Posso enviar um case? 🚀`
+                    }
+                ]
+            },
+            email: {
+                title: 'Email',
+                scripts: [
+                    {
+                        name: 'Email Frio Completo',
+                        template: (data) => {
+                            const subject = `Oportunidade: {{pain}} para {{niche}}`;
+                            const body = `Oi {{firstName}},
+
+Tudo bem? Meu nome é {{name}}${data.company ? ` e trabalho na ${data.company}` : ''}.
+
+Recentemente, ajudei empresas do seu segmento ({{niche}}) a {{pain}} através de {{service}}.
+
+O resultado? Redução significativa de custos e aumento de eficiência operacional.
+
+Gostaria de compartilhar como fizemos isso em uma conversa rápida de 15 minutos?
+
+Fico no aguardo.
+
+Abraço,
+{{name}}`;
+                            return `ASSUNTO: ${subject}\n\n${body}`;
+                        }
+                    }
+                ]
+            },
+            objections: {
+                title: 'Respostas para Objeções',
+                scripts: [
+                    {
+                        name: 'Sem Interesse',
+                        template: (data) => `Entendo perfeitamente, {{firstName}}. A maioria das pessoas também não tinha interesse até ver os resultados. Seria apenas 15 minutos para mostrar como {{service}} pode {{pain}}. Sem compromisso. Qual dia você tem disponível?`
+                    },
+                    {
+                        name: 'Já Tem Fornecedor',
+                        template: (data) => `Ótimo, {{firstName}}! Isso significa que você já reconhece o valor de {{service}}. O que muitas empresas descobrem é que é possível {{pain}} com mais eficiência. Seria interessante uma conversa rápida para explorar isso?`
+                    },
+                    {
+                        name: 'Sem Orçamento',
+                        template: (data) => `Entendo, {{firstName}}. A maioria dos nossos clientes também pensava assim. Mas quando viram que {{service}} gera {{pain}}, o orçamento apareceu. Que tal uma conversa rápida para explorar as possibilidades?`
+                    }
+                ]
+            }
+        };
+
+        // Elementos DOM
+        const form = document.getElementById('scriptForm');
+        const scriptsContainer = document.getElementById('scriptsContainer');
+        const successMessage = document.getElementById('successMessage');
+
+        // Função para substituir placeholders
+        function replacePlaceholders(template, data) {
+            let result = template;
+            result = result.replace(/{{firstName}}/g, data.firstName || data.name.split(' ')[0]);
+            result = result.replace(/{{niche}}/g, data.niche);
+            result = result.replace(/{{service}}/g, data.service);
+            result = result.replace(/{{pain}}/g, data.pain);
+            result = result.replace(/{{name}}/g, data.name);
+            result = result.replace(/{{company}}/g, data.company || 'nossa empresa');
+            return result;
+        }
+
+        // Função para copiar para clipboard
+        function copyToClipboard(text, button) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalText = button.textContent;
+                button.textContent = 'Copiado!';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = originalText;
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Função para gerar scripts
+        function generateScripts(formData) {
+            scriptsContainer.innerHTML = '';
+            
+            Object.entries(scriptTemplates).forEach(([key, channel]) => {
+                const channelDiv = document.createElement('div');
+                channelDiv.className = 'channel-section';
+                
+                const header = document.createElement('div');
+                header.className = 'channel-header';
+                header.innerHTML = `
+                    <h3>${channel.title}</h3>
+                    <span class="toggle-icon">▼</span>
+                `;
+                
+                const content = document.createElement('div');
+                content.className = 'channel-content';
+                
+                channel.scripts.forEach(script => {
+                    const generatedText = typeof script.template === 'function' 
+                        ? script.template(formData) 
+                        : replacePlaceholders(script.template, formData);
+                    
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'script-item';
+                    
+                    const label = document.createElement('div');
+                    label.className = 'script-label';
+                    label.textContent = script.name;
+                    
+                    const text = document.createElement('div');
+                    text.className = 'script-text';
+                    text.textContent = generatedText;
+                    
+                    const button = document.createElement('button');
+                    button.className = 'btn-copy';
+                    button.type = 'button';
+                    button.textContent = 'Copiar';
+                    button.onclick = (e) => {
+                        e.preventDefault();
+                        copyToClipboard(generatedText, button);
+                    };
+                    
+                    itemDiv.appendChild(label);
+                    itemDiv.appendChild(text);
+                    itemDiv.appendChild(button);
+                    content.appendChild(itemDiv);
+                });
+                
+                channelDiv.appendChild(header);
+                channelDiv.appendChild(content);
+                
+                // Toggle collapse/expand
+                header.addEventListener('click', () => {
+                    channelDiv.classList.toggle('collapsed');
+                });
+                
+                scriptsContainer.appendChild(channelDiv);
+            });
+            
+            // Mostrar mensagem de sucesso
+            successMessage.classList.add('show');
+            setTimeout(() => {
+                successMessage.classList.remove('show');
+            }, 3000);
+        }
+
+        // Event listener do formulário
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                niche: document.getElementById('niche').value,
+                service: document.getElementById('service').value,
+                pain: document.getElementById('pain').value,
+                name: document.getElementById('name').value,
+                company: document.getElementById('company').value,
+                firstName: document.getElementById('name').value.split(' ')[0]
+            };
+            
+            generateScripts(formData);
+        });
+    </script>
+</body>
+</html>
